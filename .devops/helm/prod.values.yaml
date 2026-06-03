@@ -1,0 +1,27 @@
+# Production environment specific overrides
+environment: production
+
+persistentVolumeClaims:
+  storageClass: data  # Production storage class
+  size: 256Mi  # Combined size for production
+
+deployments:
+  backend:
+    enabled: true
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "256Mi"
+      limits:
+        memory: "2Gi"
+    ports:
+      - containerPort: 8000
+        name: http
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80

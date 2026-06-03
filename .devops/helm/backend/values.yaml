@@ -1,0 +1,100 @@
+global:
+  environment: production
+
+nameOverride: "yldam-landing"
+
+# Common image settings
+image:
+  repository: geekstech/yldam-landing-backend
+  tag: "latest"
+  pullPolicy: Always
+
+imagePullSecrets:
+  name: docker-secret
+
+# Common commands
+command: ["/bin/sh", "/opt/services/yldam-landing-backend/entrypoint.sh"]
+#worker: ["/bin/sh", "/opt/services/yldam-landing-backend/worker-entrypoint.sh"]
+
+deployments:
+  worker:
+    enabled: false
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        memory: "1Gi"
+
+# Topology Spread Constraints configuration
+# Controls how pods are distributed across the cluster nodes
+topologySpread:
+  # Enable or disable topology spread constraints
+  enabled: true
+  
+  # maxSkew defines the maximum difference between the number of pods
+  # that can be scheduled on nodes with a particular topology
+  # Example: maxSkew: 1 means the difference in number of pods
+  # between any two nodes cannot be more than 1
+  maxSkew: 1
+  
+  # topologyKey determines the basis for pod distribution
+  # - kubernetes.io/hostname: spread across nodes
+  # - kubernetes.io/zone: spread across availability zones
+  # - kubernetes.io/region: spread across regions
+  topologyKey: "kubernetes.io/hostname"
+  
+  # whenUnsatisfiable determines what happens when constraints cannot be met
+  # - ScheduleAnyway: still schedule pods even if constraints are not satisfied (more flexible)
+  # - DoNotSchedule: don't schedule if constraints cannot be met (strict enforcement)
+  whenUnsatisfiable: ScheduleAnyway
+
+# common:
+#   securityContext:
+#     runAsNonRoot: true
+#     runAsUser: 1000
+#     allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+
+persistentVolumeClaims:
+  enable: true
+  name: "yldam-landing-data"
+  mounts:
+    - name: "settings"
+      mountPath: "/opt/services/yldam-landing-backend/apps/settings/migrations/"
+      subPath: "yldam-landing/settings"
+    - name: "back-media"
+      mountPath: "/opt/services/yldam-landing-backend/back_media/"
+      subPath: "yldam-landing/back_media"
+
+probes:
+  enabled: false
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: public
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "8m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "180"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "180"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "180"
+  hosts:
+    - host: yldam.geekstudio.kg
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: backend
+              port: 8000
+  tls:
+    - secretName: yldam-tls
+      hosts:
+        - yldam.geekstudio.kg

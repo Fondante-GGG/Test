@@ -1,0 +1,27 @@
+# Development environment specific overrides
+environment: development
+
+persistentVolumeClaims:
+  storageClass: microk8s-hostpath  # Dev-specific storage
+  size: 128Mi  # Smaller combined size for dev
+
+deployments:
+  backend:
+    enabled: true
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "256Mi"
+      limits:
+        memory: "1Gi"
+    ports:
+      - containerPort: 8000
+        name: http
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80

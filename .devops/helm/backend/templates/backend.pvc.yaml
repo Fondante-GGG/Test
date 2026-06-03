@@ -1,0 +1,15 @@
+{{- if .Values.persistentVolumeClaims.enable }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.persistentVolumeClaims.name }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: {{ .Values.persistentVolumeClaims.size }}
+  storageClassName: {{ .Values.persistentVolumeClaims.storageClass }}
+{{- end }}
